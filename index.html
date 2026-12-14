@@ -1523,7 +1523,8 @@ function renderApushFinal(){
  const c=cards[apushFinalPos]||null;
 
  const tabsHtml=`<div class="final-tabs" role="tablist" aria-label="APUSH Final Key Terms views"><button type="button" role="tab" aria-selected="${apushFinalTab==='study'}" class="final-tab${apushFinalTab==='study'?' on':''}" data-action="aftab" data-value="study">Study <span class="tcnt">${all.length}</span></button><button type="button" role="tab" aria-selected="${apushFinalTab==='starred'}" class="final-tab star-tab${apushFinalTab==='starred'?' on':''}" data-action="aftab" data-value="starred">${ic('star',14)} Starred <span class="tcnt">${totalMarked}</span></button><button type="button" role="tab" aria-selected="${apushFinalTab==='list'}" class="final-tab${apushFinalTab==='list'?' on':''}" data-action="aftab" data-value="list">List <span class="tcnt">${cards.length}</span></button></div>`;
- const headHtml=`<div class="final-head"><div class="final-head-left">${button(ic('back',16)+' APUSH Hub','apushhome','','ghost small')}<h1>${esc(APUSH_FINAL_DECK.title)}</h1></div>${tabsHtml}${button(ic('download',14)+' Download','dlapushfinal','','ghost small')}</div>`;
+ const dlBtn=isStarredTab?button(ic('download',14)+` Download starred (${totalMarked})`,'dlapushfinalstarred','','ghost small',totalMarked===0):button(ic('download',14)+' Download','dlapushfinal','','ghost small');
+ const headHtml=`<div class="final-head"><div class="final-head-left">${button(ic('back',16)+' APUSH Hub','apushhome','','ghost small')}<h1>${esc(APUSH_FINAL_DECK.title)}</h1></div>${tabsHtml}${dlBtn}</div>`;
 
  const unitRows=[
   {id:'all',title:isStarredTab?'All Starred':'All Units',cnt:isStarredTab?totalMarked:all.length},
@@ -1928,7 +1929,7 @@ function openFinalDeckDialog(){
  const totalPending=allEntries.length-allStudyable.length;
  const totalMarked=allEntries.filter(c=>isMarkedFinalCard(c.id)).length;
  const imports=finalDeckMeta.importCount||1;
- dlg.innerHTML=`<div class="dlg"><div class="dialogtop"><span class="badge">Deck management</span><button type="button" class="iconbtn ghost" data-action="closedeckdialog" aria-label="Close">${ic('x')}</button></div><h2 id="finalDeckDialogTitle" style="font-size:22px;margin:0 0 6px">${esc(finalDeck.title||'AP Lang Final')}</h2><p class="muted small" style="margin:0 0 16px">${allEntries.length} entries · ${allStudyable.length} studyable${totalPending?` · ${totalPending} pending`:''} · ${totalMarked} starred · ${imports} import${imports===1?'':'s'}</p>${finalImportNotice?`<div class="notice good" role="status">${ic('check',18)}<div><strong class="nt">${esc(finalImportNotice)}</strong></div></div>`:''}${finalImportError?`<div class="notice bad" role="alert">${ic('x',18)}<div><strong class="nt">${esc(finalImportError)}</strong></div></div>`:''}<div class="actions" style="margin-bottom:10px">${button(ic('download',15)+' Download all (.txt)','dlfinal','','primary small')}${button(ic('download',15)+' Download JSON','dlfinaljson','','small')}</div><div class="actions" style="margin-bottom:10px">${button(ic('redo',15)+' Reimport built-in deck','finalreimport','','small')}<label class="final-file-label">${ic('book',15)}<span>Import deck JSON</span><input type="file" id="finalImportFile" accept=".json,application/json" class="sr-only"></label></div><div class="actions">${button('Transfer progress','opensyncfromdeck','','small')}${button('Reset study progress','finalresetprogress','','ghost small')}</div></div>`;
+ dlg.innerHTML=`<div class="dlg"><div class="dialogtop"><span class="badge">Deck management</span><button type="button" class="iconbtn ghost" data-action="closedeckdialog" aria-label="Close">${ic('x')}</button></div><h2 id="finalDeckDialogTitle" style="font-size:22px;margin:0 0 6px">${esc(finalDeck.title||'AP Lang Final')}</h2><p class="muted small" style="margin:0 0 16px">${allEntries.length} entries · ${allStudyable.length} studyable${totalPending?` · ${totalPending} pending`:''} · ${totalMarked} starred · ${imports} import${imports===1?'':'s'}</p>${finalImportNotice?`<div class="notice good" role="status">${ic('check',18)}<div><strong class="nt">${esc(finalImportNotice)}</strong></div></div>`:''}${finalImportError?`<div class="notice bad" role="alert">${ic('x',18)}<div><strong class="nt">${esc(finalImportError)}</strong></div></div>`:''}<div class="actions" style="margin-bottom:10px">${button(ic('download',15)+' Download all (.txt)','dlfinal','','primary small')}${button(ic('download',15)+` Download starred (.txt) (${totalMarked})`,'dlfinalstarred','','small',totalMarked===0)}${button(ic('download',15)+' Download JSON','dlfinaljson','','small')}</div><div class="actions" style="margin-bottom:10px">${button(ic('redo',15)+' Reimport built-in deck','finalreimport','','small')}<label class="final-file-label">${ic('book',15)}<span>Import deck JSON</span><input type="file" id="finalImportFile" accept=".json,application/json" class="sr-only"></label></div><div class="actions">${button('Transfer progress','opensyncfromdeck','','small')}${button('Reset study progress','finalresetprogress','','ghost small')}</div></div>`;
  if(!dlg.open)dlg.showModal();
  $('finalImportFile')?.addEventListener('change',e=>{
   const file=e.target.files?.[0];
@@ -1972,7 +1973,8 @@ function renderFinal(){
  if((finalTab==='study'||finalTab==='starred')&&c&&c.kind==='reference'&&!isSeenFinalCard(c.id))markFinalCardSeen(c.id);
 
  const tabsHtml=`<div class="final-tabs" role="tablist" aria-label="AP Lang Final views"><button type="button" role="tab" aria-selected="${finalTab==='study'}" class="final-tab${finalTab==='study'?' on':''}" data-action="finaltab" data-value="study">Study <span class="tcnt">${allStudyable.length}</span></button><button type="button" role="tab" aria-selected="${finalTab==='starred'}" class="final-tab star-tab${finalTab==='starred'?' on':''}" data-action="finaltab" data-value="starred">${ic('star',14)} Starred <span class="tcnt">${totalMarkedAll}</span></button><button type="button" role="tab" aria-selected="${finalTab==='list'}" class="final-tab${finalTab==='list'?' on':''}" data-action="finaltab" data-value="list">List <span class="tcnt">${inScopeAll.length}</span></button><button type="button" role="tab" aria-selected="${finalTab==='mla'}" class="final-tab${finalTab==='mla'?' on':''}" data-action="finaltab" data-value="mla">MLA <span class="tcnt">${mlaRefs.length}</span></button></div>`;
- const headHtml=`<div class="final-head"><div class="final-head-left">${button(ic('back',16)+' Sets','langsets','','ghost small')}<h1>${esc(finalDeck.title||'AP Lang Final')}</h1></div>${tabsHtml}${button('Deck','opendeckdialog','','ghost small')}</div>`;
+ const headRight=isStarredTab?`<div class="actions" style="gap:6px">${button(ic('download',14)+` Download starred (${totalMarkedAll})`,'dlfinalstarred','','ghost small',totalMarkedAll===0)}${button('Deck','opendeckdialog','','ghost small')}</div>`:button('Deck','opendeckdialog','','ghost small');
+ const headHtml=`<div class="final-head"><div class="final-head-left">${button(ic('back',16)+' Sets','langsets','','ghost small')}<h1>${esc(finalDeck.title||'AP Lang Final')}</h1></div>${tabsHtml}${headRight}</div>`;
 
  let mobileSubHtml='';
  const activeSubItems=FINAL_SUBMENUS[finalCat];
@@ -2093,14 +2095,17 @@ const actions={
  openguide:()=>openGuideDialog(),closeguide:()=>$('guideDialog')?.close(),
  opendownload:()=>openDownloadDialog(),closedownload:()=>$('downloadDialog')?.close(),
  dlfmt:v=>{downloadFormat=v==='json'?'json':'txt';openDownloadDialog();},
- dlapush:()=>triggerDeckDownload('apush','txt'),
- dlapushfinal:()=>triggerDeckDownload('apushfinal','txt'),
- dlfinal:()=>triggerDeckDownload('final','txt'),
- dlfinaljson:()=>triggerDeckDownload('final','json'),
- dlapushcur:()=>triggerDeckDownload('apush',downloadFormat),
- dlapushfinalcur:()=>triggerDeckDownload('apushfinal',downloadFormat),
- dlfinalcur:()=>triggerDeckDownload('final',downloadFormat),
- dlbothcur:()=>triggerDeckDownload('both',downloadFormat),
+ dlscope:v=>{downloadScope=v==='starred'?'starred':'all';openDownloadDialog();},
+ dlapush:()=>triggerDeckDownload('apush','txt',false),
+ dlapushfinal:()=>triggerDeckDownload('apushfinal','txt',false),
+ dlapushfinalstarred:()=>triggerDeckDownload('apushfinal','txt',true),
+ dlfinal:()=>triggerDeckDownload('final','txt',false),
+ dlfinalstarred:()=>triggerDeckDownload('final','txt',true),
+ dlfinaljson:()=>triggerDeckDownload('final','json',false),
+ dlapushcur:()=>triggerDeckDownload('apush',downloadFormat,false),
+ dlapushfinalcur:()=>triggerDeckDownload('apushfinal',downloadFormat,downloadScope==='starred'),
+ dlfinalcur:()=>triggerDeckDownload('final',downloadFormat,downloadScope==='starred'),
+ dlbothcur:()=>triggerDeckDownload('both',downloadFormat,downloadScope==='starred'),
  opensync:()=>openSyncDialog(),closesync:()=>$('syncDialog')?.close(),exportsync:()=>exportProgressBackup(),
  langsets:()=>go('langsets'),apush:()=>go('apush'),set:selectSet,langhome:()=>go('langhome'),langcards:openLangCards,langcardat:i=>openLangCards(i),
  learn:()=>{learnNote='';beginLearn();},definitions:()=>go('definitions'),drill:startDrill,practice:()=>go('practice'),startpractice:startPractice,
@@ -2286,6 +2291,7 @@ $('guideDialog')?.addEventListener('click',e=>{if(e.target===$('guideDialog'))$(
 $('finalDeckDialog')?.addEventListener('click',e=>{if(e.target===$('finalDeckDialog'))$('finalDeckDialog').close();});
 
 let downloadFormat='txt';
+let downloadScope='all';
 function downloadFile(filename,content,mime='text/plain;charset=utf-8'){
  const blob=new Blob([content],{type:mime});
  const url=URL.createObjectURL(blob);
@@ -2323,12 +2329,16 @@ function buildApushVerbatimJson(){
   eras:ERAS
  };
 }
-function buildFinalVerbatimText(){
+function buildFinalVerbatimText(starredOnly=false){
  if(!finalDeck)initFinalDeck();
- const all=getAllFinalEntries();
+ const allEntries=getAllFinalEntries();
+ const all=starredOnly?allEntries.filter(c=>isMarkedFinalCard(c.id)):allEntries;
  const today=new Date().toISOString().slice(0,10);
+ const headerTitle=starredOnly
+  ?`${finalDeck.title||'AP Lang Final'} — Starred Terms Export (${all.length} of ${allEntries.length} entries)`
+  :`${finalDeck.title||'AP Lang Final'} — Complete Verbatim Export (${all.length} entries)`;
  const lines=[
-  `${finalDeck.title||'AP Lang Final'} — Complete Verbatim Export (${all.length} entries)`,
+  headerTitle,
   `Generated: ${today}`,
   '============================================================',
   ''
@@ -2369,25 +2379,44 @@ function buildFinalVerbatimText(){
  if(leftover.length)writeGroup('Other',leftover);
  return lines.join('\n');
 }
-function buildFinalVerbatimJson(){
+function buildFinalVerbatimJson(starredOnly=false){
  if(!finalDeck)initFinalDeck();
+ if(!starredOnly){
+  return {
+   ...finalDeck,
+   exportedAt:new Date().toISOString(),
+   totalCards:getAllFinalEntries().length
+  };
+ }
+ const sections=(finalDeck.sections||[]).map(sec=>{
+  const cards=(sec.cards||[]).filter(c=>isMarkedFinalCard(c.id));
+  return {...sec,cards};
+ }).filter(sec=>sec.cards.length>0);
+ const totalCards=sections.reduce((sum,sec)=>sum+sec.cards.length,0);
  return {
   ...finalDeck,
+  starredOnly:true,
   exportedAt:new Date().toISOString(),
-  totalCards:getAllFinalEntries().length
+  totalCards,
+  sections
  };
 }
-function buildApushFinalVerbatimText(){
- const all=APUSH_FINAL_DECK.cards;
+function buildApushFinalVerbatimText(starredOnly=false){
+ const allCards=APUSH_FINAL_DECK.cards;
+ const all=starredOnly?allCards.filter(c=>isMarkedApushFinal(c.id)):allCards;
  const today=new Date().toISOString().slice(0,10);
+ const headerTitle=starredOnly
+  ?`${APUSH_FINAL_DECK.title} — Starred Terms Export (${all.length} of ${allCards.length} cards)`
+  :`${APUSH_FINAL_DECK.title} — Complete Verbatim Export (${all.length} cards)`;
  const lines=[
-  `${APUSH_FINAL_DECK.title} — Complete Verbatim Export (${all.length} cards)`,
+  headerTitle,
   `Generated: ${today}`,
   '============================================================',
   ''
  ];
  for(const u of APUSH_FINAL_DECK.units){
   const uCards=all.filter(c=>c.unitId===u.id);
+  if(starredOnly&&!uCards.length)continue;
   lines.push(`=== ${u.title} (${uCards.length} cards) ===`);
   lines.push('');
   uCards.forEach((c,idx)=>{
@@ -2399,40 +2428,65 @@ function buildApushFinalVerbatimText(){
  }
  return lines.join('\n');
 }
-function buildApushFinalVerbatimJson(){
+function buildApushFinalVerbatimJson(starredOnly=false){
+ const cards=starredOnly?APUSH_FINAL_DECK.cards.filter(c=>isMarkedApushFinal(c.id)):APUSH_FINAL_DECK.cards;
  return {
   ...APUSH_FINAL_DECK,
+  ...(starredOnly?{starredOnly:true}:{}),
   exportedAt:new Date().toISOString(),
-  count:APUSH_FINAL_DECK.cards.length
+  count:cards.length,
+  cards
  };
 }
-function triggerDeckDownload(which,fmt='txt'){
+function triggerDeckDownload(which,fmt='txt',starredOnly=false){
  if(!finalDeck)initFinalDeck();
  const date=new Date().toISOString().slice(0,10);
  const isJson=fmt==='json';
+ const ext=isJson?'json':'txt';
  let filename='',content='',summary='';
  if(which==='apush'){
-  filename=`apush-eptls-${date}.${isJson?'json':'txt'}`;
+  filename=`apush-eptls-${date}.${ext}`;
   content=isJson?JSON.stringify(buildApushVerbatimJson(),null,2)+'\n':buildApushVerbatimText();
   summary=`Downloaded all ${TERMS.length} APUSH EPTLs verbatim (${filename}).`;
  }else if(which==='apushfinal'){
-  const cnt=APUSH_FINAL_DECK.cards.length;
-  filename=`apush-final-key-terms-${date}.${isJson?'json':'txt'}`;
-  content=isJson?JSON.stringify(buildApushFinalVerbatimJson(),null,2)+'\n':buildApushFinalVerbatimText();
-  summary=`Downloaded all ${cnt} APUSH Final Key Terms verbatim (${filename}).`;
+  const cnt=starredOnly?APUSH_FINAL_DECK.cards.filter(c=>isMarkedApushFinal(c.id)).length:APUSH_FINAL_DECK.cards.length;
+  if(starredOnly&&!cnt){openDownloadDialog('No starred APUSH Final Key Terms yet — click Star on any card while studying to export it here.');return;}
+  filename=`apush-final-key-terms${starredOnly?'-starred':''}-${date}.${ext}`;
+  content=isJson?JSON.stringify(buildApushFinalVerbatimJson(starredOnly),null,2)+'\n':buildApushFinalVerbatimText(starredOnly);
+  summary=starredOnly
+   ?`Downloaded ${cnt} starred APUSH Final Key Term${cnt===1?'':'s'} verbatim (${filename}).`
+   :`Downloaded all ${cnt} APUSH Final Key Terms verbatim (${filename}).`;
  }else if(which==='final'){
-  const cnt=getAllFinalEntries().length;
-  filename=`ap-lang-final-${date}.${isJson?'json':'txt'}`;
-  content=isJson?JSON.stringify(buildFinalVerbatimJson(),null,2)+'\n':buildFinalVerbatimText();
-  summary=`Downloaded all ${cnt} AP Lang Final cards verbatim (${filename}).`;
+  const allEntries=getAllFinalEntries();
+  const cnt=starredOnly?allEntries.filter(c=>isMarkedFinalCard(c.id)).length:allEntries.length;
+  if(starredOnly&&!cnt){openDownloadDialog('No starred AP Lang Final cards yet — click Star on any card while studying to export it here.');return;}
+  filename=`ap-lang-final${starredOnly?'-starred':''}-${date}.${ext}`;
+  content=isJson?JSON.stringify(buildFinalVerbatimJson(starredOnly),null,2)+'\n':buildFinalVerbatimText(starredOnly);
+  summary=starredOnly
+   ?`Downloaded ${cnt} starred AP Lang Final card${cnt===1?'':'s'} verbatim (${filename}).`
+   :`Downloaded all ${cnt} AP Lang Final cards verbatim (${filename}).`;
+ }else if(starredOnly){
+  const afCnt=APUSH_FINAL_DECK.cards.filter(c=>isMarkedApushFinal(c.id)).length;
+  const fCnt=getAllFinalEntries().filter(c=>isMarkedFinalCard(c.id)).length;
+  if(!(afCnt+fCnt)){openDownloadDialog('No starred cards yet — click Star on cards while studying to export them here.');return;}
+  filename=`all-starred-terms-${date}.${ext}`;
+  if(isJson){
+   content=JSON.stringify({starredOnly:true,exportedAt:new Date().toISOString(),...(afCnt?{apushFinalKeyTerms:buildApushFinalVerbatimJson(true)}:{}),...(fCnt?{apLangFinal:buildFinalVerbatimJson(true)}:{})},null,2)+'\n';
+  }else{
+   const parts=[];
+   if(afCnt)parts.push(buildApushFinalVerbatimText(true));
+   if(fCnt)parts.push(buildFinalVerbatimText(true));
+   content=parts.join('\n\n');
+  }
+  summary=`Downloaded ${afCnt+fCnt} starred term${afCnt+fCnt===1?'':'s'} verbatim (${filename}).`;
  }else{
   const fCnt=getAllFinalEntries().length;
   const afCnt=APUSH_FINAL_DECK.cards.length;
-  filename=`all-study-decks-${date}.${isJson?'json':'txt'}`;
+  filename=`all-study-decks-${date}.${ext}`;
   if(isJson){
-   content=JSON.stringify({exportedAt:new Date().toISOString(),apush:buildApushVerbatimJson(),apushFinalKeyTerms:buildApushFinalVerbatimJson(),apLangFinal:buildFinalVerbatimJson()},null,2)+'\n';
+   content=JSON.stringify({exportedAt:new Date().toISOString(),apush:buildApushVerbatimJson(),apushFinalKeyTerms:buildApushFinalVerbatimJson(false),apLangFinal:buildFinalVerbatimJson(false)},null,2)+'\n';
   }else{
-   content=buildApushVerbatimText()+'\n\n'+buildApushFinalVerbatimText()+'\n\n'+buildFinalVerbatimText();
+   content=buildApushVerbatimText()+'\n\n'+buildApushFinalVerbatimText(false)+'\n\n'+buildFinalVerbatimText(false);
   }
   summary=`Downloaded all ${TERMS.length} EPTLs + ${afCnt} APUSH Final + ${fCnt} AP Lang Final cards (${filename}).`;
  }
@@ -2443,10 +2497,20 @@ function triggerDeckDownload(which,fmt='txt'){
 function openDownloadDialog(statusMsg=''){
  const dlg=$('downloadDialog');if(!dlg)return;
  if(!finalDeck)initFinalDeck();
- const fCount=getAllFinalEntries().length;
+ const allFinal=getAllFinalEntries();
+ const fCount=allFinal.length;
+ const fStarred=allFinal.filter(c=>isMarkedFinalCard(c.id)).length;
  const afCount=APUSH_FINAL_DECK.cards.length;
+ const afStarred=APUSH_FINAL_DECK.cards.filter(c=>isMarkedApushFinal(c.id)).length;
+ const totalStarred=fStarred+afStarred;
+ const isStarred=downloadScope==='starred';
+ const scopeSeg=`<div class="seg" role="radiogroup" aria-label="Cards to export"><button type="button" role="radio" aria-checked="${!isStarred}" class="${!isStarred?'on':''}" data-action="dlscope" data-value="all">All cards</button><button type="button" role="radio" aria-checked="${isStarred}" class="${isStarred?'on':''}" data-action="dlscope" data-value="starred">Starred only (${totalStarred})</button></div>`;
  const fmtSeg=`<div class="seg" role="radiogroup" aria-label="Download format"><button type="button" role="radio" aria-checked="${downloadFormat==='txt'}" class="${downloadFormat==='txt'?'on':''}" data-action="dlfmt" data-value="txt">Readable (.txt)</button><button type="button" role="radio" aria-checked="${downloadFormat==='json'}" class="${downloadFormat==='json'?'on':''}" data-action="dlfmt" data-value="json">Structured (.json)</button></div>`;
- dlg.innerHTML=`<div class="dlg"><div class="dialogtop"><span class="badge">Verbatim deck export</span><button type="button" class="iconbtn ghost" data-action="closedownload" aria-label="Close">${ic('x')}</button></div><h2 id="downloadDialogTitle" style="font-size:22px;margin:0 0 6px">Download study decks</h2><p class="muted small" style="margin:0 0 14px">Generated live from your current flashcards—every card is preserved verbatim and updates automatically whenever new cards are added.</p>${statusMsg?`<div class="notice good" role="status" style="margin-bottom:14px">${ic('check',18)}<div><strong class="nt">${esc(statusMsg)}</strong></div></div>`:''}<div style="margin-bottom:16px"><span class="flabel">File format</span>${fmtSeg}</div><div class="actions" style="flex-direction:column;align-items:stretch;gap:8px">${button(ic('download',16)+` Download APUSH EPTLs (${TERMS.length} terms)`,'dlapushcur','','primary')}${button(ic('download',16)+` Download APUSH Final Key Terms (${afCount} cards)`,'dlapushfinalcur','','primary')}${button(ic('download',16)+` Download AP Lang Final (${fCount} cards)`,'dlfinalcur','','primary')}${button(ic('download',16)+` Download All Decks (${TERMS.length+afCount+fCount} total)`,'dlbothcur')}</div></div>`;
+ const btnsHtml=isStarred
+  ?`${button(ic('download',16)+` Download APUSH Final Key Terms — Starred (${afStarred})`,'dlapushfinalcur','','primary',afStarred===0)}${button(ic('download',16)+` Download AP Lang Final — Starred (${fStarred})`,'dlfinalcur','','primary',fStarred===0)}${button(ic('download',16)+` Download All Starred Terms (${totalStarred} total)`,'dlbothcur','','',totalStarred===0)}`
+  :`${button(ic('download',16)+` Download APUSH EPTLs (${TERMS.length} terms)`,'dlapushcur','','primary')}${button(ic('download',16)+` Download APUSH Final Key Terms (${afCount} cards)`,'dlapushfinalcur','','primary')}${button(ic('download',16)+` Download AP Lang Final (${fCount} cards)`,'dlfinalcur','','primary')}${button(ic('download',16)+` Download All Decks (${TERMS.length+afCount+fCount} total)`,'dlbothcur')}`;
+ const hintHtml=isStarred&&!totalStarred?'<p class="muted small" style="margin:0 0 12px">No cards are starred yet. Click <strong>Star</strong> on any card while studying, then come back here to export them.</p>':'';
+ dlg.innerHTML=`<div class="dlg"><div class="dialogtop"><span class="badge">Verbatim deck export</span><button type="button" class="iconbtn ghost" data-action="closedownload" aria-label="Close">${ic('x')}</button></div><h2 id="downloadDialogTitle" style="font-size:22px;margin:0 0 6px">Download study decks</h2><p class="muted small" style="margin:0 0 14px">Generated live from your current flashcards—every card is preserved verbatim and updates automatically whenever new cards are added.</p>${statusMsg?`<div class="notice good" role="status" style="margin-bottom:14px">${ic('check',18)}<div><strong class="nt">${esc(statusMsg)}</strong></div></div>`:''}<div class="formrow" style="margin-bottom:14px"><div><span class="flabel">Scope</span>${scopeSeg}</div><div><span class="flabel">File format</span>${fmtSeg}</div></div>${hintHtml}<div class="actions" style="flex-direction:column;align-items:stretch;gap:8px">${btnsHtml}</div></div>`;
  if(!dlg.open)dlg.showModal();
 }
 $('openDownloadBtn')?.addEventListener('click',()=>openDownloadDialog());
